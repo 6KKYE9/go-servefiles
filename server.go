@@ -71,5 +71,6 @@ func startServer(root string, addr string) error {
 	mux.HandleFunc("/__stats", func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, fmt.Sprintf("requests: %d", atomic.LoadInt64(&requestCount)))
 	})
-	return http.ListenAndServe(addr, mux)
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	return srv.ListenAndServe()
 }
